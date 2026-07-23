@@ -84,7 +84,7 @@ def main():
         #messages.append({"role": "assistant", "content": prompt})
         #print(f"Assistant {counter}: {messages}")
         if response.finish_reason == "tool_calls":
-            print(f"Assistant {counter}: {response_message}")
+            print(f"Assistant {counter}: {chat_response.choices[0]}")
             counter += 1
             print(counter)
         
