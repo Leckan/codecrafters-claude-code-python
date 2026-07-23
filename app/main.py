@@ -55,7 +55,7 @@ def main():
         
         response = chat.choices[0].message
         response_message = chat.choices[0].message
-        finish_reason = response.finish_reason
+        finish_reason = chat.choices[0].finish_reason
         message_dict = {
             "role": response_message.role,
             "content": response_message.content,
