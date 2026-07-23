@@ -43,8 +43,13 @@ def main():
         tools=[read_file_tool_json]
     )
 
+    print("Chat response received:", file=sys.stderr)
+
     if not chat.choices or len(chat.choices) == 0:
+        print("No choices in response:", file=sys.stderr)
         raise RuntimeError("no choices in response")
+
+    print("Number of choices in response:", len(chat.choices), file=sys.stderr)
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
