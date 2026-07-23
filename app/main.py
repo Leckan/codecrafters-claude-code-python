@@ -44,7 +44,7 @@ def main():
         tools=[read_file_tool_json]
     )
 
-    print("Chat response received:", file=sys.stderr)
+    print("Chat response received:" , file=sys.stderr)
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
@@ -55,7 +55,7 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    print(chat.choices[0])
 
     if chat.choices[0].finish_reason == "tool_call":
         print("Tool call detected, executing the tool...", file=sys.stderr)
