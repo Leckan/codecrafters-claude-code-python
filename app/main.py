@@ -30,9 +30,16 @@ def main():
     print("Starting the program...")
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
-    p.add_argument("--file", dest="<file content>", required=False)
+    p.add_argument('file_contents', required=False)
+    
 
     args = p.parse_args()
+    full_prompt = (
+        f"{args.p}\n\n"
+        f"--- START OF FILE CONTENTS ---\n"
+        f"{args.file_contents}\n"
+        f"--- END OF FILE CONTENTS ---"
+    )
 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
@@ -41,7 +48,7 @@ def main():
 
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p + (f"\n\nFile content: {args.file}" if args.file else "")}],
+        messages=[{"role": "user", "content": full_prompt}],
         tools=[read_file_tool_json]
     )
 
