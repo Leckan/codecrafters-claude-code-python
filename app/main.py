@@ -66,6 +66,7 @@ def main():
             print(file_content)
     else:
         print(chat.choices[0].message.content)
+    print("Program finished.")
 
 
 
