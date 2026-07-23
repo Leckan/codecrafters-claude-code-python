@@ -58,7 +58,7 @@ def main():
                 raise RuntimeError("file_path argument is missing in tool call")
             with open(file_path, "r") as f:
                 file_contents = f.read()
-            print(file_contents)
+                print(file_contents)
         else:
             raise RuntimeError(f"Unknown tool call: {tool_call.function.name}")
     else:
