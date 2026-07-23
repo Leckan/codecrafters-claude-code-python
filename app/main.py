@@ -30,16 +30,7 @@ def main():
     print("Starting the program...")
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
-    p.add_argument('file_contents', required=False)
-    
-
     args = p.parse_args()
-    full_prompt = (
-        f"{args.p}\n\n"
-        f"--- START OF FILE CONTENTS ---\n"
-        f"{args.file_contents}\n"
-        f"--- END OF FILE CONTENTS ---"
-    )
 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
@@ -48,18 +39,17 @@ def main():
 
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": full_prompt}],
+        messages=[{"role": "user", "content": args.p}],
         tools=[read_file_tool_json]
     )
 
     print("Chat response received:", file=sys.stderr)
 
     if not chat.choices or len(chat.choices) == 0:
-        print("No choices in response:", file=sys.stderr)
         raise RuntimeError("no choices in response")
 
     print("Number of choices in response:", len(chat.choices), file=sys.stderr)
-
+    
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
