@@ -56,11 +56,9 @@ def main():
             file_path = tool_call.function.arguments.get("file_path")
             if not file_path:
                 raise RuntimeError("file_path argument is missing in tool call")
-            with open(file_path, "r") as f:
-                file_contents = f.read()
-                print(file_contents)
-        else:
-            raise RuntimeError(f"Unknown tool call: {tool_call.function.name}")
+            with open(file_path, "r" , encoding="utf-8") as f:
+                file_content = f.read()
+            print(file_content)
     else:
         print(chat.choices[0].message.content)
 
