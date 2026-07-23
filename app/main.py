@@ -73,7 +73,7 @@ def main():
                 for tc in response_message.tool_calls
             ]
         messages.append(message_dict)
-        if not message_dict.get("tool_calls"):
+        if finish_reason != "tool_calls":
             print(response.content)
             break
         for tc in response.tool_calls:
