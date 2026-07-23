@@ -59,7 +59,7 @@ def main():
         if chat_response.choices[0].finish_reason == "tool_calls":
             #print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
             counter += 1
-            print(counter)
+            #print(counter)
         
             for tool_call in chat_response.choices[0].message.tool_calls:
                 #print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
