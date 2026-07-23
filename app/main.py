@@ -53,8 +53,8 @@ def main():
     counter = 0
     while finish_reason == "tool_calls":
         chat_response = call_api(messages)
-        prompt = json.dumps(chat_response.choices[0].message)
-        messages.append({"role": "assistant", "content": prompt})
+        prompt = f"{chat_response.choices[0].message}"
+        messages.append({"role": "assistant", "content": json.dumps(prompt)})
         #print(f"Assistant {counter}: {messages}")
         if chat_response.choices[0].finish_reason == "tool_calls":
             #print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
