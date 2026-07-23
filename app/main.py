@@ -50,11 +50,12 @@ def main():
     finish_reason = "tool_calls"
     counter = 0
 
-    while True:
+    while finish_reason == "tool_calls":
         chat = call_api(messages)
-
+        
         response = chat.choices[0].message
         response_message = chat.choices[0].message
+        finish_reason = response.finish_reason
         message_dict = {
             "role": response_message.role,
             "content": response_message.content,
@@ -87,9 +88,6 @@ def main():
                             "content": result,
                         }
                     )
-
-
-
 
 
 
