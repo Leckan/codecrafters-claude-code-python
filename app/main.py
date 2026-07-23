@@ -46,12 +46,13 @@ def main():
         raise RuntimeError("no choices in response")
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+    #print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
     #print(chat.choices[0].message.content)
 
     if chat.choices[0].finish_reason == "tool_call":
+
         tool_call = chat.choices[0].message.tool_calls[0]
         if tool_call.function.name == "Read":
             file_path = json.loads(tool_call.function.arguments).get("file_path")
