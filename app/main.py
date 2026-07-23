@@ -75,19 +75,19 @@ def main():
         messages.append(message_dict)
         if finish_reason != "tool_calls":
             print(response.content)
-            break
-        for tc in response.tool_calls:
-            args_dict = json.loads(tc.function.arguments)
-            if tc.function.name == "Read":
-                with open(args_dict["file_path"], "r") as f:
-                    result = f.read()
-                    messages.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": tc.id,
-                            "content": result,
-                        }
-                    )
+        else:
+            for tc in response.tool_calls:
+                args_dict = json.loads(tc.function.arguments)
+                if tc.function.name == "Read":
+                    with open(args_dict["file_path"], "r") as f:
+                        result = f.read()
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": tc.id,
+                                "content": result,
+                            }
+                        )
 
 
 
