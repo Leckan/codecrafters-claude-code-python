@@ -91,7 +91,8 @@ def main():
             for tc in response_message.tool_calls:
                 #print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
                 if tc.function.name == "Read":
-                    file_path = json.loads(tc.function.arguments).get("file_path")
+                    arg_dict = json.loads(tc.function.arguments)
+                    file_path = arg_dict["file_path"]
                     if file_path is None:
                         raise RuntimeError("file_path argument is missing in tool call")
                     with open(file_path, "r") as f:
