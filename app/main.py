@@ -49,55 +49,57 @@ def main():
     messages = [{"role": "user", "content": args.p}]
     finish_reason = "tool_calls"
     counter = 0
-    while finish_reason == "tool_calls":
-        chat_response = call_api(messages)
 
+    while True:
+        chat = call_api(messages)
 
-        response = chat_response.choices[0]
-        response_message = chat_response.choices[0].message
+        response = chat.choices[0].message
+        response_message = chat.choices[0].message
         message_dict = {
             "role": response_message.role,
             "content": response_message.content,
         }
-
-        if response.finish_reason == "tool_calls":
+        if hasattr(response_message, "tool_calls") and response_message.tool_calls:
             message_dict["tool_calls"] = [
                 {
-                    "id": tool_call.id,
+                    "id": tc.id,
+                    "type": tc.type,
                     "function": {
-                        "name": tool_call.function.name,
-                        "arguments": tool_call.function.arguments,
+                        "name": tc.function.name,
+                        "arguments": tc.function.arguments,
                     },
                 }
-                for tool_call in response_message.tool_calls
+                for tc in response_message.tool_calls
             ]
         messages.append(message_dict)
-    
+        if not message_dict.get("tool_calls"):
+            print(response.content)
+            break
+        for tc in response.tool_calls:
+            args_dict = json.loads(tc.function.arguments)
+            if tc.function.name == "Read":
+                with open(args_dict["file_path"], "r") as f:
+                    result = f.read()
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tc.id,
+                            "content": result,
+                        }
+                    )
 
 
 
 
-        #prompt = f"{chat_response.choices[0].message}"
-        #messages.append({"role": "assistant", "content": prompt})
-        print(f"Assistant {counter}: {messages}")
-        if response.finish_reason == "tool_calls":
-            print(f"Assistant {counter}: {chat_response.choices[0]}")
-            counter += 1
-            print(counter)
-        
-            for tc in response_message.tool_calls:
-                print(f"Tool call: {tc.function.name} with arguments: {tc.function.arguments}")
-                if tc.function.name == "Read":
-                    arg_dict = json.loads(tc.function.arguments)
-                    file_path = arg_dict["file_path"]
-                    with open(file_path, "r") as f:
-                        file_content = f.read()
-                    #print(file_content)
-                    messages.append({"role": "tool", "tool_call_id": tc.id, "content": file_content})
-        else:
-            print(response_message.content)
-            print("Done")
-        finish_reason = response.finish_reason
+
+
+
+
+
+
+
+
+
 
 
 
