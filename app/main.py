@@ -57,7 +57,7 @@ def main():
     # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0])
 
-    if chat.choices[0].finish_reason == "tool_call":
+    if chat.choices[0].finish_reason == "tool_calls":
         print("Tool call detected, executing the tool...", file=sys.stderr)
 
         tool_call = chat.choices[0].message.tool_calls[0]
