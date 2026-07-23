@@ -37,7 +37,7 @@ def call_api(message):
         messages=message,
         tools=[read_file_tool_json]
     )
-    print(f"Response: {chat}")
+    #print(f"Response: {chat}")
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
     return chat 
