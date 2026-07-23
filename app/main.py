@@ -69,7 +69,7 @@ def main():
                         raise RuntimeError("file_path argument is missing in tool call")
                     with open(file_path, "r", encoding="utf-8") as f:
                         file_content = f.read()
-                    #print(file_content)
+                    print(file_content)
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": file_content})
         else:
             print(chat_response.choices[0].message.content)
