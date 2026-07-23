@@ -2,7 +2,6 @@ import argparse
 import os
 import sys
 import json 
-
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -30,8 +29,6 @@ read_file_tool_json = {
 def call_api(message): 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
-
-   
 
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
@@ -82,7 +79,7 @@ def main():
 
         #prompt = f"{chat_response.choices[0].message}"
         #messages.append({"role": "assistant", "content": prompt})
-        #print(f"Assistant {counter}: {messages}")
+        print(f"Assistant {counter}: {messages}")
         if response.finish_reason == "tool_calls":
             print(f"Assistant {counter}: {chat_response.choices[0]}")
             counter += 1
