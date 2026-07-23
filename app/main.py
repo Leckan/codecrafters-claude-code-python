@@ -56,14 +56,14 @@ def main():
         chat_response = call_api(messages)
 
 
-        response = chat_response.choices[0].message
+        response = chat_response.choices[0]
         response_message = chat_response.choices[0].message
         message_dict = {
             "role": response_message.role,
             "content": response_message.content,
         }
 
-        if chat_response.choices[0].finish_reason == "tool_calls":
+        if response.finish_reason == "tool_calls":
             message_dict["tool_calls"] = [
                 {
                     "id": tool_call.id,
@@ -75,9 +75,7 @@ def main():
                 for tool_call in response_message.tool_calls
             ]
         messages.append(message_dict)
-        if chat_response.choices[0].finish_reason != "tool_calls":
-            print(response.content)
-            break
+    
 
 
 
@@ -85,12 +83,12 @@ def main():
         #prompt = f"{chat_response.choices[0].message}"
         #messages.append({"role": "assistant", "content": prompt})
         #print(f"Assistant {counter}: {messages}")
-        if chat_response.choices[0].finish_reason == "tool_calls":
+        if response.finish_reason == "tool_calls":
             #print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
             counter += 1
             #print(counter)
         
-            for tool_call in chat_response.choices[0].message.tool_calls:
+            for tool_call in response_message.tool_calls:
                 #print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
                 if tool_call.function.name == "Read":
                     file_path = json.loads(tool_call.function.arguments).get("file_path")
@@ -101,9 +99,9 @@ def main():
                     #print(file_content)
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": file_content})
         else:
-            print(chat_response.choices[0].message.content)
+            print(response_message.content)
             #print("Done")
-        finish_reason = chat_response.choices[0].finish_reason
+        finish_reason = response.finish_reason
 
 
 
