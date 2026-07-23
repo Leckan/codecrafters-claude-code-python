@@ -93,8 +93,6 @@ def main():
                 if tc.function.name == "Read":
                     arg_dict = json.loads(tc.function.arguments)
                     file_path = arg_dict["file_path"]
-                    if file_path is None:
-                        raise RuntimeError("file_path argument is missing in tool call")
                     with open(file_path, "r") as f:
                         file_content = f.read()
                     #print(file_content)
