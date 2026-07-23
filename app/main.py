@@ -30,6 +30,7 @@ def main():
     print("Starting the program...")
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
+    p.add_argument("<file contents>", required=False    )
     args = p.parse_args()
     print("Parsed arguments:", args, file=sys.stderr)
 
