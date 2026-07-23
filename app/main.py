@@ -41,7 +41,7 @@ def main():
 
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": (f"{args.p}\n\n{args.file}" if args.file else args.p)}],
+        messages=[{"role": "user", "content": args.p + (f"\n\nFile content: {args.file}" if args.file else "")}],
         tools=[read_file_tool_json]
     )
 
