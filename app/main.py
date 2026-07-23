@@ -55,11 +55,12 @@ def main():
         chat_response = call_api(messages)
         if chat_response.choices[0].finish_reason == "tool_calls":
             messages.append({"role": "assistant", "content": chat_response.choices[0].message.content})
-            print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
+            #print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
             counter += 1
+            print(counter)
         
             for tool_call in chat_response.choices[0].message.tool_calls:
-                print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
+                #print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
                 if tool_call.function.name == "Read":
                     file_path = json.loads(tool_call.function.arguments).get("file_path")
                     if not file_path:
@@ -70,7 +71,7 @@ def main():
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": file_content})
         else:
             print(chat_response.choices[0].message.content)
-            print("Done")
+            #print("Done")
         finish_reason = chat_response.choices[0].finish_reason
 
 
