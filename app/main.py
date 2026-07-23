@@ -38,7 +38,7 @@ def call_api(message):
         tools=[read_file_tool_json]
     )
     if not chat.choices or len(chat.choices) == 0:
-                raise RuntimeError("no choices in response")
+        raise RuntimeError("no choices in response")
     return chat 
 
 
@@ -52,12 +52,11 @@ def main():
     counter = 0
     while finish_reason == "tool_calls":
         chat_response = call_api(messages)
-        messages.append({"role": "assistant", "content": chat_response.choices[0].message.content})
-        print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
-        counter += 1
-        finish_reason = chat_response.choices[0].finish_reason
-
-        if finish_reason == "tool_calls":
+        if chat_response.choices[0].finish_reason == "tool_calls":
+            messages.append({"role": "assistant", "content": chat_response.choices[0].message.content})
+            print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
+            counter += 1
+        
             for tool_call in chat_response.choices[0].message.tool_calls:
                 print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
                 if tool_call.function.name == "Read":
@@ -71,6 +70,8 @@ def main():
         else:
             print(chat_response.choices[0].message.content)
             print("Done")
+        finish_reason = chat_response.choices[0].finish_reason
+
 
 
 if __name__ == "__main__":
