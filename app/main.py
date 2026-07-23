@@ -27,11 +27,9 @@ read_file_tool_json = {
 }
 
 def main():
-    print("Starting the program...")
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
     args = p.parse_args()
-    print("Parsed arguments:", args, file=sys.stderr)
 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
@@ -44,25 +42,17 @@ def main():
         tools=[read_file_tool_json]
     )
 
-    print("Chat response received:" , file=sys.stderr)
-
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
-
-    print("Number of choices in response:", len(chat.choices), file=sys.stderr)
     
     # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+    #print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0])
 
     if chat.choices[0].finish_reason == "tool_calls":
-        print("Tool call detected, executing the tool...", file=sys.stderr)
-
         tool_call = chat.choices[0].message.tool_calls[0]
         if tool_call.function.name == "Read":
-            print("Executing Read tool...", file=sys.stderr)
             file_path = json.loads(tool_call.function.arguments).get("file_path")
             if not file_path:
                 raise RuntimeError("file_path argument is missing in tool call")
@@ -71,9 +61,6 @@ def main():
             print(file_content)
     else:
         print(chat.choices[0].message.content)
-    print("Program finished.")
-
-
 
 
 if __name__ == "__main__":
