@@ -49,9 +49,12 @@ def main():
 
     messages = [{"role": "user", "content": args.p}]
     finish_reason = "tool_calls"
+    counter = 0
     while finish_reason == "tool_calls":
         chat_response = call_api(messages)
         messages.append({"role": "assistant", "content": chat_response.choices[0].message.content})
+        print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
+        counter += 1
         finish_reason = chat_response.choices[0].finish_reason
 
         if finish_reason == "tool_calls":
@@ -67,6 +70,7 @@ def main():
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": file_content})
         else:
             print(chat_response.choices[0].message.content)
+            print("Done")
 
 
 if __name__ == "__main__":
