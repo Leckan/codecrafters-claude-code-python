@@ -53,7 +53,7 @@ def main():
     counter = 0
     while finish_reason == "tool_calls":
         chat_response = call_api(messages)
-        prompt = f"{chat_response.choices[0].message}"
+        prompt = json.dumps(chat_response.choices[0].message)
         messages.append({"role": "assistant", "content": prompt})
         #print(f"Assistant {counter}: {messages}")
         if chat_response.choices[0].finish_reason == "tool_calls":
@@ -69,7 +69,7 @@ def main():
                         raise RuntimeError("file_path argument is missing in tool call")
                     with open(file_path, "r", encoding="utf-8") as f:
                         file_content = f.read()
-                    print(file_content)
+                    #print(file_content)
                     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": json.dumps(file_content)})
         else:
             print(chat_response.choices[0].message.content)
