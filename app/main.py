@@ -53,7 +53,8 @@ def main():
 
     while finish_reason == "tool_calls":
         chat = call_api(messages)
-        
+        print(f"{counter}: Chat response: {chat}")
+        counter += 1
         response = chat.choices[0].message
         response_message = chat.choices[0].message
         finish_reason = chat.choices[0].finish_reason
