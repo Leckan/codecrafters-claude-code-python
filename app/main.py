@@ -84,12 +84,12 @@ def main():
         #messages.append({"role": "assistant", "content": prompt})
         #print(f"Assistant {counter}: {messages}")
         if response.finish_reason == "tool_calls":
-            #print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
+            print(f"Assistant {counter}: {response_message.content}")
             counter += 1
-            #print(counter)
+            print(counter)
         
             for tc in response_message.tool_calls:
-                #print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
+                print(f"Tool call: {tc.function.name} with arguments: {tc.function.arguments}")
                 if tc.function.name == "Read":
                     arg_dict = json.loads(tc.function.arguments)
                     file_path = arg_dict["file_path"]
@@ -99,7 +99,7 @@ def main():
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": file_content})
         else:
             print(response_message.content)
-            #print("Done")
+            print("Done")
         finish_reason = response.finish_reason
 
 
