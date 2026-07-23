@@ -51,6 +51,7 @@ def main():
     finish_reason = "tool_calls"
     while finish_reason == "tool_calls":
         chat_response = call_api(messages)
+        messages.append({"role": "assistant", "content": chat_response.choices[0].message.content})
         finish_reason = chat_response.choices[0].finish_reason
 
         if finish_reason == "tool_calls":
