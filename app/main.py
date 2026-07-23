@@ -56,8 +56,8 @@ def main():
         chat_response = call_api(messages)
 
 
-        response = chat.choices[0].message
-        response_message = chat.choices[0].message
+        response = chat_response.choices[0].message
+        response_message = chat_response.choices[0].message
         message_dict = {
             "role": response_message.role,
             "content": response_message.content,
