@@ -88,16 +88,16 @@ def main():
             counter += 1
             #print(counter)
         
-            for tool_call in response_message.tool_calls:
+            for tc in response_message.tool_calls:
                 #print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
-                if tool_call.function.name == "Read":
-                    file_path = json.loads(tool_call.function.arguments).get("file_path")
+                if tc.function.name == "Read":
+                    file_path = json.loads(tc.function.arguments).get("file_path")
                     if file_path is None:
                         raise RuntimeError("file_path argument is missing in tool call")
                     with open(file_path, "r") as f:
                         file_content = f.read()
                     #print(file_content)
-                    messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": file_content})
+                    messages.append({"role": "tool", "tool_call_id": tc.id, "content": file_content})
         else:
             print(response_message.content)
             #print("Done")
