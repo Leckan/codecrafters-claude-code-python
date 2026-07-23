@@ -67,10 +67,10 @@ def main():
                     file_path = json.loads(tool_call.function.arguments).get("file_path")
                     if file_path is None:
                         raise RuntimeError("file_path argument is missing in tool call")
-                    with open(file_path, "r", encoding="utf-8") as f:
+                    with open(file_path, "r") as f:
                         file_content = f.read()
                     #print(file_content)
-                    messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": f"{file_content}"})
+                    messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": file_content})
         else:
             print(chat_response.choices[0].message.content)
             #print("Done")
