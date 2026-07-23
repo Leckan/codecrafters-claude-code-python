@@ -54,8 +54,36 @@ def main():
     counter = 0
     while finish_reason == "tool_calls":
         chat_response = call_api(messages)
-        prompt = f"{chat_response.choices[0].message}"
-        messages.append({"role": "assistant", "content": prompt})
+
+
+        response = chat.choices[0].message
+        response_message = chat.choices[0].message
+        message_dict = {
+            "role": response_message.role,
+            "content": response_message.content,
+        }
+
+        if chat_response.choices[0].finish_reason == "tool_calls":
+            message_dict["tool_calls"] = [
+                {
+                    "id": tool_call.id,
+                    "function": {
+                        "name": tool_call.function.name,
+                        "arguments": tool_call.function.arguments,
+                    },
+                }
+                for tool_call in response_message.tool_calls
+            ]
+        messages.append(message_dict)
+        if chat_response.choices[0].finish_reason != "tool_calls":
+            print(response.content)
+            break
+
+
+
+
+        #prompt = f"{chat_response.choices[0].message}"
+        #messages.append({"role": "assistant", "content": prompt})
         #print(f"Assistant {counter}: {messages}")
         if chat_response.choices[0].finish_reason == "tool_calls":
             #print(f"Assistant {counter}: {chat_response.choices[0].message.content}")
