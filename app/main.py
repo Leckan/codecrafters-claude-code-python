@@ -51,7 +51,6 @@ def main():
     counter = 0
 
 
-
     while finish_reason == "tool_calls":
         chat_response = call_api(messages)
         #print(f"{counter}: Chat response: {chat_response}")
@@ -69,6 +68,7 @@ def main():
             message_dict["tool_calls"] = [
                 {
                     "id": tool_call.id,
+                    "type": tool_call.type,
                     "function": {
                         "name": tool_call.function.name,
                         "arguments": tool_call.function.arguments,
@@ -87,7 +87,7 @@ def main():
                         file_content = f.read()
                         messages.append({"role": "tool", "tool_call_id": tc.id, "content": file_content})
         else:
-            print(response_message.content)
+            print(response.message.content)
 
 
 
