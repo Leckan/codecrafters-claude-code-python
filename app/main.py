@@ -26,11 +26,7 @@ read_file_tool_json = {
   }
 }
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("-p", required=True)
-    args = p.parse_args()
-
+def call_api(message) -> dict :
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
@@ -38,29 +34,38 @@ def main():
 
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
+        messages=message,
         tools=[read_file_tool_json]
     )
-
     if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
-    
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    #print("Logs from your program will appear here!", file=sys.stderr)
+                raise RuntimeError("no choices in response")
+    return chat 
 
-    # TODO: Uncomment the following line to pass the first stage
 
-    if chat.choices[0].finish_reason == "tool_calls":
-        tool_call = chat.choices[0].message.tool_calls[0]
-        if tool_call.function.name == "Read":
-            file_path = json.loads(tool_call.function.arguments).get("file_path")
-            if not file_path:
-                raise RuntimeError("file_path argument is missing in tool call")
-            with open(file_path, "r" , encoding="utf-8") as f:
-                file_content = f.read()
-            print(file_content)
-    else:
-        print(chat.choices[0].message.content)
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("-p", required=True)
+    args = p.parse_args()
+
+    messages = [{"role": "user", "content": args.p}]
+    finish_reason = "tool_calls"
+    while finish_reason == "tool_calls":
+        chat_response = call_api(messages)
+        finish_reason = chat_response.choices[0].finish_reason
+
+        if finish_reason == "tool_calls":
+            for tool_call in chat_response.choices[0].message.tool_calls:
+                print(f"Tool call: {tool_call.function.name} with arguments: {tool_call.function.arguments}")
+                if tool_call.function.name == "Read":
+                    file_path = json.loads(tool_call.function.arguments).get("file_path")
+                    if not file_path:
+                        raise RuntimeError("file_path argument is missing in tool call")
+                    with open(file_path, "r" , encoding="utf-8") as f:
+                        file_content = f.read()
+                    #print(file_content)
+                    messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": file_content})
+        else:
+            print(chat_response.choices[0].message.content)
 
 
 if __name__ == "__main__":
