@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -53,7 +54,7 @@ def main():
     if chat.choices[0].finish_reason == "tool_call":
         tool_call = chat.choices[0].message.tool_calls[0]
         if tool_call.function.name == "Read":
-            file_path = tool_call.function.arguments.get("file_path")
+            file_path = json.loads(tool_call.function.arguments).get("file_path")
             if not file_path:
                 raise RuntimeError("file_path argument is missing in tool call")
             with open(file_path, "r" , encoding="utf-8") as f:
