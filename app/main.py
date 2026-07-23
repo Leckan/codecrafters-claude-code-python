@@ -48,7 +48,21 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    #print(chat.choices[0].message.content)
+
+    if chat.choices[0].finish_reason == "tool_call":
+        tool_call = chat.choices[0].message.tool_calls[0]
+        if tool_call.function.name == "Read":
+            file_path = tool_call.function.arguments.get("file_path")
+            if not file_path:
+                raise RuntimeError("file_path argument is missing in tool call")
+            with open(file_path, "r") as f:
+                file_contents = f.read()
+            print(file_contents)
+        else:
+            raise RuntimeError(f"Unknown tool call: {tool_call.function.name}")
+    else:
+        print(chat.choices[0].message.content)
 
 
 
