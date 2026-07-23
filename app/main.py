@@ -27,6 +27,7 @@ read_file_tool_json = {
 }
 
 def main():
+    print("Starting the program...")
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
     args = p.parse_args()
