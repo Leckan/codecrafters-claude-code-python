@@ -26,7 +26,7 @@ read_file_tool_json = {
   }
 }
 
-def call_api(message) -> OpenAI.ChatCompletion: 
+def call_api(message): 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
