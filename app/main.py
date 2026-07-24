@@ -26,6 +26,28 @@ read_file_tool_json = {
   }
 }
 
+write_file_tool_json = {
+  "type": "function",
+  "function": {
+    "name": "Write",
+    "description": "Write content to a file",
+    "parameters": {
+      "type": "object",
+      "required": ["file_path", "content"],
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "The path of the file to write to"
+        },
+        "content": {
+          "type": "string",
+          "description": "The content to write to the file"
+        }
+      }
+    }
+  }
+}
+
 def call_api(message): 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
@@ -33,7 +55,7 @@ def call_api(message):
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=message,
-        tools=[read_file_tool_json]
+        tools=[read_file_tool_json, write_file_tool_json]
     )
     #print(f"Response: {chat}")
     if not chat.choices or len(chat.choices) == 0:
@@ -86,6 +108,13 @@ def main():
                     with open(file_path, "r") as f:
                         file_content = f.read()
                         messages.append({"role": "tool", "tool_call_id": tc.id, "content": file_content})
+                elif tc.function.name == "Write":
+                    arg_dict = json.loads(tc.function.arguments)
+                    file_path = arg_dict["file_path"]
+                    content = arg_dict["content"]
+                    with open(file_path, "w") as f:
+                        f.write(content)
+                    messages.append({"role": "tool", "tool_call_id": tc.id, "content": "File written successfully."})
         else:
             print(response.message.content)
 
