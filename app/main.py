@@ -1,5 +1,6 @@
 import argparse
 import os
+import subprocess
 import sys
 import json 
 from openai import OpenAI
@@ -48,6 +49,24 @@ write_file_tool_json = {
   }
 }
 
+bash_tool_json = {
+  "type": "function",
+  "function": {
+    "name": "Bash",
+    "description": "Execute a shell command",
+    "parameters": {
+      "type": "object",
+      "required": ["command"],
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "The command to execute"
+        }
+      }
+    }
+  }
+}
+
 def call_api(message): 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
@@ -55,7 +74,7 @@ def call_api(message):
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=message,
-        tools=[read_file_tool_json, write_file_tool_json]
+        tools=[read_file_tool_json, write_file_tool_json, bash_tool_json]
     )
     #print(f"Response: {chat}")
     if not chat.choices or len(chat.choices) == 0:
@@ -115,6 +134,14 @@ def main():
                     with open(file_path, "w") as f:
                         f.write(content)
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": "File written successfully."})
+                elif tc.function.name == "Bash":
+                    arg_dict = json.loads(tc.function.arguments)
+                    command = arg_dict["command"]
+                    try:
+                        output = subprocess.run(command, shell=True, capture_output=True, text=True)
+                        messages.append({"role": "tool", "tool_call_id": tc.id, "content": output.stdout})
+                    except Exception as e:
+                        messages.append({"role": "tool", "tool_call_id": tc.id, "content": f"Error executing command: {str(e)}"})
         else:
             print(response.message.content)
 
